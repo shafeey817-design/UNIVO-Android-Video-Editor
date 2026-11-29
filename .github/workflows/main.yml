@@ -40,7 +40,29 @@ jobs:
           fi
           BUILD_DIR=$(dirname "$SETTINGS")
           echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+      - name: Fix Java and Kotlin versions
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
+          gradle_file = Path(os.environ["BUILD_DIR"]) / "app" / "build.gradle"
+          text = gradle_file.read_text()
+
+          fix = """
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """
+
+          text = text.replace("android {", "android {\\n" + fix, 1)
+          gradle_file.write_text(text)
+          print("Java and Kotlin targets fixed to 17")
+          PY
       - name: Build APK
         run: |
           cd "$BUILD_DIR"
