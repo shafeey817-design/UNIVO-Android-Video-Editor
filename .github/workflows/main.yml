@@ -59,7 +59,7 @@ jobs:
               }
           """
 
-          text = text.replace("android {", "android {\\n" + fix, 1)
+           text = text.replace("android {", "android {" + chr(10) + fix, 1)
           gradle_file.write_text(text)
           print("Java and Kotlin targets fixed to 17")
           PY
