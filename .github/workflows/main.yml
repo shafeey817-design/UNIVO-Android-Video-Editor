@@ -48,3 +48,4 @@ jobs:
           name: UNIVO-APK
           path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
