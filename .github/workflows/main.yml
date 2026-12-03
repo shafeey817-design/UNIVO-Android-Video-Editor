@@ -1,3 +1,4 @@
+
 name: Build UNIVO Android APK
 
 on:
@@ -25,20 +26,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Find and extract ZIP
+      - name: Extract correct UNIVO project
         run: |
           set -e
-          ZIP=$(find . -type f -name '*.zip' | head -n 1)
+          ZIP=$(find . -maxdepth 1 -type f -name 'UNIVO_Android_Project_Startup_Fix*.zip' | head -n 1)
 
           if [ -z "$ZIP" ]; then
-            echo "ZIP file not found"
+            echo "Startup Fix ZIP not found"
             exit 1
           fi
 
           mkdir -p extracted
           unzip -q "$ZIP" -d extracted
 
-          SETTINGS=$(find extracted -type f -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          SETTINGS=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
 
           if [ -z "$SETTINGS" ]; then
             echo "Gradle settings file not found"
@@ -46,20 +47,9 @@ jobs:
           fi
 
           BUILD_DIR=$(dirname "$SETTINGS")
-          echo "BUILD_DIR=$BUILD_DIR" >> $GITHUB_ENV
+          echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
 
-      - name: Fix Java and Kotlin versions
-        run: |
-          sed -i '/^android {/a\
-              compileOptions {\
-                  sourceCompatibility JavaVersion.VERSION_17\
-                  targetCompatibility JavaVersion.VERSION_17\
-              }\
-              kotlinOptions {\
-                  jvmTarget = "17"\
-              }' "$BUILD_DIR/app/build.gradle"
-
-      - name: Build APK
+      - name: Build UNIVO APK
         run: |
           cd "$BUILD_DIR"
           gradle assembleDebug
@@ -69,3 +59,4 @@ jobs:
         with:
           name: UNIVO-APK
           path: extracted/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
