@@ -37,6 +37,42 @@ jobs:
 
           BUILD_DIR=$(dirname "$SETTINGS")
           echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+          
+      - name: Force Java and Kotlin 17
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          p = Path(os.environ["BUILD_DIR"]) / "app" / "build.gradle"
+          s = p.read_text()
+
+          s += """
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          """
+
+          p.write_text(s)
+          print("Java and Kotlin set to 17")
+          PY
+
 
       - name: Build UNIVO APK
         run: |
