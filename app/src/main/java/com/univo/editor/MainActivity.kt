@@ -1,32 +1,124 @@
 package com.univo.editor
 
-}
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.*
+import androidx.activity.ComponentActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
-        val header = TextView(this).apply {
-            text = "UNIVO"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 20)
+class MainActivity : ComponentActivity() {
+
+    private var player: ExoPlayer? = null
+    private lateinit var videoView: PlayerView
+    private lateinit var status: TextView
+    private lateinit var likeButton: Button
+    private var liked = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
         }
 
-        playerView = PlayerView(this).apply {
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(16, 12, 16, 12)
+        }
+
+        val logo = TextView(this).apply {
+            text = "UNIVO"
+            textSize = 27f
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+
+        val tabs = TextView(this).apply {
+            text = "       Following     |     For You"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+        }
+
+        header.addView(logo)
+        header.addView(tabs)
+
+        videoView = PlayerView(this).apply {
             useController = true
+            setBackgroundColor(Color.BLACK)
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0, 1f
             )
         }
 
-        status = TextView(this).apply {
-            text = "Welcome to UNIVO"
-            textSize = 16f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(8, 16, 8, 16)
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.BOTTOM
+            setPadding(16, 8, 16, 12)
+            setBackgroundColor(Color.BLACK)
         }
 
+        status = TextView(this).apply {
+            text = "Welcome to UNIVO! Choose a video to preview."
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setPadding(0, 8, 0, 12)
+        }
+
+        val actions = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+        }
+
+        likeButton = Button(this).apply {
+            text = "♡ Like"
+            setOnClickListener {
+                liked = !liked
+                text = if (liked) "♥ Liked" else "♡ Like"
+            }
+        }
+
+        val commentButton = Button(this).apply {
+            text = "Comment"
+            setOnClickListener {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Comments will be added in a future update",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        val shareButton = Button(this).apply {
+            text = "Share"
+            setOnClickListener {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Video sharing will be added in a future update",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        actions.addView(likeButton)
+        actions.addView(commentButton)
+        actions.addView(shareButton)
+
+        overlay.addView(status)
+        overlay.addView(actions)
+
         val uploadButton = Button(this).apply {
-            text = "Choose Video"
+            text = "+ Upload Video"
             setOnClickListener { chooseVideo() }
         }
 
@@ -35,12 +127,13 @@ package com.univo.editor
             textSize = 12f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 12)
+            setPadding(4, 16, 4, 16)
+            setOnClickListener { chooseVideo() }
         }
 
         root.addView(header)
-        root.addView(playerView)
-        root.addView(status)
+        root.addView(videoView)
+        root.addView(overlay)
         root.addView(uploadButton)
         root.addView(bottom)
 
@@ -63,17 +156,17 @@ package com.univo.editor
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == 100 && resultCode == Activity.RESULT_OK) {
-            val uri = data?.data ?: return
+            val uri: Uri = data?.data ?: return
 
             player?.release()
             player = ExoPlayer.Builder(this).build()
+            videoView.player = player
 
-            playerView.player = player
             player?.setMediaItem(MediaItem.fromUri(uri))
             player?.prepare()
             player?.play()
 
-            status.text = "Playing your video"
+            status.text = "Your selected video is playing"
         }
     }
 
