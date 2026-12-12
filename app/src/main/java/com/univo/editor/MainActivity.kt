@@ -1,34 +1,6 @@
 package com.univo.editor
 
-import android.app.Activity
-import android.os.Bundle
-import android.content.Intent
-import android.graphics.Color
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.*
-import androidx.activity.ComponentActivity
-import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.PlayerView
-
-class MainActivity : ComponentActivity() {
-
-    private var player: ExoPlayer? = null
-    private lateinit var playerView: PlayerView
-    private lateinit var status: TextView
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-            setPadding(16, 20, 16, 16)
-        }
+}
 
         val header = TextView(this).apply {
             text = "UNIVO"
