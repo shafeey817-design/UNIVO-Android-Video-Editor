@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "598114060371",
+    "firebase_url": "https://univo-8c05e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "univo-8c05e",
+    "storage_bucket": "univo-8c05e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:598114060371:android:b8c6420f4ff94ddacd1ea6",
+        "android_client_info": {
+          "package_name": "com.univo.editor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeXHTOeqsVh6IiyclFIQbgCdUrqSceQVU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:598114060371:android:3a59ab70d73e1d53cd1ea6",
+        "android_client_info": {
+          "package_name": "com.univo.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeXHTOeqsVh6IiyclFIQbgCdUrqSceQVU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
