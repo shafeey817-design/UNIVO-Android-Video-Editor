@@ -139,6 +139,17 @@ class MainActivity : ComponentActivity() {
 
         setContentView(root)
     }
+    try {
+    val firebase = FirebaseApp.initializeApp(this)
+
+    status.text = if (firebase != null) {
+        "UNIVO Firebase setup ready!"
+    } else {
+        "Firebase configuration not found!"
+    }
+} catch (e: Exception) {
+    status.text = "Firebase error: ${e.message}"
+}
 
     private fun chooseVideo() {
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
