@@ -1,1 +1,46 @@
-xx
+
+name: Build UNIVO Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - univo-homefeed
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      UNIVO_KEYSTORE_BASE64: ${{ secrets.UNIVO_KEYSTORE_BASE64 }}
+      UNIVO_KEYSTORE_PASSWORD: ${{ secrets.UNIVO_KEYSTORE_PASSWORD }}
+      UNIVO_KEY_ALIAS: ${{ secrets.UNIVO_KEY_ALIAS }}
+      UNIVO_KEY_PASSWORD: ${{ secrets.UNIVO_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Decode UNIVO signing key
+        run: |
+          echo "$UNIVO_KEYSTORE_BASE64" | base64 --decode > univo-signing-key.jks
+          test -s univo-signing-key.jks
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build signed APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNIVO-APK
+          path: app/build/outputs/apk/debug/*.apk
